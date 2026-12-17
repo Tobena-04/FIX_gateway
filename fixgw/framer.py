@@ -1,3 +1,12 @@
+"""
+TCP stream framer: accumulate bytes, yield complete FIX messages.
+
+TCP gives you arbitrary chunk boundaries. The framer's job is to keep a
+byte buffer, find `8=`, read `9=<len>`, compute the total message size,
+and slice off complete messages.
+"""
+
+
 from __future__ import annotations
 
 from typing import Optional
@@ -12,7 +21,9 @@ class Framer:
         self.buffer: bytes = b""
 
     def feed(self, data: bytes) -> list[bytes]:
-
+        """
+        Feed incoming bytes; return zero or more complete raw messages
+        """
         self.buffer += data
         messages: list[bytes] = []
 
