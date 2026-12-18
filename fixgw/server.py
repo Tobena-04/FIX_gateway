@@ -105,11 +105,15 @@ class FixServer:
 
 
 if __name__ == "__main__":
+    import os
+
     logging.basicConfig(
-        level=logging.INFO, format="%(asctime)s %(levelname)s %(messages)s"
+        level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s"
     )
 
-    server = FixServer(event_log_path="run/events.jsonl")
+    host = os.getenv("FIXGW_HOST", "0.0.0.0")
+    port = int(os.getenv("FIXGW_PORT", "9876"))
+    server = FixServer(host=host, port=port, event_log_path="run/events.jsonl")
     print(f"FIX gateway listening of {server.host}:{server.port}")
 
     try:
