@@ -12,7 +12,7 @@ class SessionError(Exception):
 
 
 def _utc_timestamp() -> str:
-    return datetime.now(timezone.utc).strftime("%Y%m%d-%H:%M%S.%f")[:-3]
+    return datetime.now(timezone.utc).strftime("%Y%m%d-%H:%M:%S.%f")[:-3]
 
 
 class Session:
@@ -27,7 +27,7 @@ class Session:
         self.target_comp_id = target_comp_id
         self.oms = oms
         self.expected_inbound_seq = expected_inbound_seq
-        self.next_outbount_seq = 1
+        self.next_outbound_seq = 1
         self.logged_on = False
 
     def handle(self, msg: FixMessage) -> list[FixMessage]:
@@ -36,11 +36,11 @@ class Session:
         except ValueError:
             raise SessionError("Invalid MsgSeqNum (34)")
 
-        if seq != self.next_outbount_seq:
+        if seq != self.expected_inbound_seq:
             raise SessionError(
-                f"Sequence gap: expected {self.next_outbount_seq}, got {seq}"
+                f"Sequence gap: expected {self.expected_inbound_seq}, got {seq}"
             )
-        self.next_outbount_seq += 1
+        self.expected_inbound_seq += 1
 
         msg_type = msg.get(35)
         if msg_type == "A":
@@ -62,7 +62,7 @@ class Session:
                 qty = float(msg.get(38, "0"))
                 price = float(msg.get(44, "0"))
             except (TypeError, ValueError):
-                return [self._make_message("3", {"58", "Malformed NewOrderSingle"})]
+                return [self._make_message("3", {"58": "Malformed NewOrderSingle"})]
 
             if not clordid or not symbol or not side:
                 return [self._make_message("3", {"58": "Missing required fields"})]
@@ -78,12 +78,12 @@ class Session:
 
     def _make_message(self, msg_type: str, body: Optional[dict] = None) -> FixMessage:
         msg = FixMessage()
-        msg.set(39, msg_type)
+        msg.set(35, msg_type)
         msg.set(49, self.sender_comp_id)
         msg.set(56, self.target_comp_id)
-        msg.set(34, str(self.next_outbount_seq))
+        msg.set(34, str(self.next_outbound_seq))
         msg.set(52, _utc_timestamp())
-        self.next_outbount_seq += 1
+        self.next_outbound_seq += 1
         if body:
             for tag, value in body.items():
                 msg.set(int(tag), str(value))
