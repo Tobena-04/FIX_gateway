@@ -51,7 +51,7 @@ class OMS:
         valid_symbols: Optional[set[str]] = None,
         event_log_path: Optional[str] = None,
     ) -> None:
-        self.valid_symbols = valid_symbols or {"APPL", "MSFT", "GOOG"}
+        self.valid_symbols = valid_symbols or {"AAPL", "MSFT", "GOOG"}
         self.orders: dict[str, Order] = {}
         self.order_by_id: dict[str, Order] = {}
         self._event_file = None

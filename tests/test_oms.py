@@ -3,7 +3,7 @@ from fixgw.oms import OMS
 
 def test_accept_and_full_fill_small_order():
     oms = OMS()
-    reports = oms.handle_new_order("01", "APPL", "1", 5.0, 100.0)
+    reports = oms.handle_new_order("01", "AAPL", "1", 5.0, 100.0)
 
     assert len(reports) == 2
     assert reports[0]["39"] == "0"
@@ -14,7 +14,7 @@ def test_accept_and_full_fill_small_order():
 
 def test_accept_and_partial_then_full():
     oms = OMS()
-    reports = oms.handle_new_order("01", "APPL", "1", 100.0, 150.0)
+    reports = oms.handle_new_order("01", "AAPL", "1", 100.0, 150.0)
 
     assert len(reports) == 3
     assert reports[0]["39"] == "0"
@@ -27,8 +27,8 @@ def test_accept_and_partial_then_full():
 
 def test_indempotent_duplicate_clorid():
     oms = OMS()
-    first = oms.handle_new_order("01", "APPL", "1", 100.0, 150.0)
-    second = oms.handle_new_order("01", "APPL", "1", 100.0, 150.0)
+    first = oms.handle_new_order("01", "AAPL", "1", 100.0, 150.0)
+    second = oms.handle_new_order("01", "AAPL", "1", 100.0, 150.0)
 
     assert len(second) == 1
     assert second[0]["37"] == first[0]["37"]
@@ -47,7 +47,7 @@ def test_reject_unknown_symbol():
 
 def test_reject_bad_side():
     oms = OMS()
-    reports = oms.handle_new_order("01", "APPL", "9", 10.0, 100.0)
+    reports = oms.handle_new_order("01", "AAPL", "9", 10.0, 100.0)
 
     assert reports[0]["39"] == "8"
     assert "Invalid side" in reports[0]["58"]
@@ -55,7 +55,7 @@ def test_reject_bad_side():
 
 def test_reject_non_positive_quantity():
     oms = OMS()
-    reports = oms.handle_new_order("01", "APPL", "1", -1.0, 100.0)
+    reports = oms.handle_new_order("01", "AAPL", "1", -1.0, 100.0)
 
     assert reports[0]["39"] == "8"
     assert "Invalid qty" in reports[0]["58"]
@@ -63,7 +63,7 @@ def test_reject_non_positive_quantity():
 
 def test_reject_non_positive_price():
     oms = OMS()
-    reports = oms.handle_new_order("01", "APPL", "1", 10.0, -100.0)
+    reports = oms.handle_new_order("01", "AAPL", "1", 10.0, -100.0)
 
     assert reports[0]["39"] == "8"
     assert "Invalid price" in reports[0]["58"]
